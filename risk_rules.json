@@ -41,6 +41,13 @@
     "news_search_budget_per_cycle": 30
   },
 
+  "crowd_attention": {
+    "enabled": false,
+    "max_symbols_per_run": 3,
+    "days": 7,
+    "note": "Optional, off by default. When true, the Phase A run summary shows AssetFeed mention counts and sentiment next to each thesis, for the first max_symbols_per_run thesis candidates (two API requests per symbol). Context only: no gate, rating, ranking or size reads it. Needs the ASSETFEED_API_KEY environment variable -- see README.md."
+  },
+
   "position_sizing": {
     "max_position_pct_of_account": 0.20,
     "max_concurrent_positions": 4,

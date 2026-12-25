@@ -194,6 +194,32 @@ making sure a real, still-open risk factor doesn't quietly disappear
 from the analysis just because today's search didn't happen to
 resurface it on its own.
 
+### Optional: crowd attention context (AssetFeed)
+
+Skip this unless `risk_rules.json`'s `crowd_attention.enabled` is true.
+After the Step 2 gate and budget have decided which candidates get a
+thesis, run once, listing those symbols with held positions first, then
+in research order (prefix an ETF with `etf:`):
+
+`python3 scripts/crowd_attention.py --symbols <AAPL,etf:SPY,...> --max-symbols <crowd_attention.max_symbols_per_run> --days <crowd_attention.days>`
+
+For each symbol with `"available": true`, show its numbers next to that
+symbol in the end-of-run summary only. Do not write them to
+`pending_proposals.jsonl`, to any other file or into a commit: they are
+there to be read, not to be stored in the repository. The
+numbers are daily mention counts and a 0-100 sentiment index (0 = very
+bearish), and they can end a few days before today, so quote them with
+their dates. A `null` sentiment means too few posts to tell, not zero or
+neutral. Don't read a weekend day against weekdays: stocks are usually
+mentioned much less at weekends.
+
+This is context for whoever reads the summary. It never changes the signal
+gate, the search budget, `conviction`, `direction`, `risk_flags` or the
+ranking, is not counter-evidence or a `new_fact_date`, and is not a
+source for `high`. If a symbol or the whole run is unavailable, continue
+without it. If the output has a `message` field, repeat it in the summary
+of the run so that the owner sees it.
+
 ## Step 3 — Synthesize thesis
 
 For each flagged candidate, produce the thesis record from `README.md`

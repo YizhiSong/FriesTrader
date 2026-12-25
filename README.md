@@ -165,6 +165,9 @@ scheduled time.)
   - `position_sizing.py` — the sizing above, plus concurrency and
     cash-buffer checks, compounding running totals down the ranked list.
 
+  - `crowd_attention.py` — optional context, not risk math (see
+    "Optional: crowd attention context" below).
+
   Each takes plain CLI args, prints one JSON object, and is meant to be
   read from directly rather than re-derived — see `PHASE_B_TASK.md`
   Steps 5 and 7 for the exact call shape of each
@@ -267,6 +270,36 @@ improvements.
 7. Only flip `execution.mode` to `"live"` yourself, by hand, after you've
    reviewed enough dry-run cycles to trust the output. Do not let the
    agent flip it for you as a shortcut.
+
+## Optional: crowd attention context
+
+Phase A can show, next to each thesis in its end-of-run summary, how often
+a stock or ETF was mentioned each day and a 0-100 sentiment index, from the
+[AssetFeed Market Data API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=FriesTrader).
+It is off by default and changes no gate, rating, ranking or size. The
+numbers are not written to any file, so nothing from them is committed.
+
+To turn it on:
+
+1. Set `crowd_attention.enabled` to `true` in `risk_rules.json`.
+2. Put your AssetFeed API key in the `ASSETFEED_API_KEY` environment
+   variable of the Phase A run (the routine's environment settings for a
+   cloud routine). Never commit it.
+3. If that environment restricts outbound network access, allow
+   `api.assetfeed.com`.
+
+`scripts/crowd_attention.py` asks for the last 7 days; the newest day can
+be a few days old. If your key includes a longer history, raise
+`crowd_attention.days` (3, 7, 14, 30, 90, 180 or 365). A rejected key, too
+many days or a key with no requests left is explained in a `message` field
+of the output. Each symbol takes two API requests, so keep
+`max_symbols_per_run` small. You can also run it by hand:
+
+```
+python3 scripts/crowd_attention.py --symbols AAPL,etf:SPY
+```
+
+Tests use mocked answers: `python3 -m unittest discover -s tests`.
 
 ## Keeping your copy updated
 
